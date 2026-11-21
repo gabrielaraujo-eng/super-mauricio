@@ -45,15 +45,6 @@ Esta versão foi organizada como um projeto independente a partir do jogo public
 
 Pise nos inimigos, explore os tijolos que brilham e descubra os números da senha do botão secreto. O objetivo principal é derrotar o Dr. Receitus no Mundo 5.
 
-## Rodar localmente
-
-O projeto não precisa de build nem de dependências instaladas. Sirva a pasta por HTTP para que os recursos do navegador funcionem normalmente:
-
-```bash
-python3 -m http.server 8000
-```
-
-Depois abra <http://localhost:8000>. Também é possível usar qualquer servidor estático, como o Live Server do VS Code. Abrir o arquivo diretamente com `file://` pode limitar alguns recursos do navegador.
 
 ## Stack
 
@@ -94,7 +85,7 @@ O jogo não envia pontuação, progresso ou dados pessoais para serviços extern
 
 ## Créditos
 
-Criado por **Gabriel Lúcio de Araújo**. A versão publicada neste repositório é a referência atual desta separação. Os créditos e links do autor também estão disponíveis dentro do jogo quando aplicável.
+Criado por **Gabriel Lúcio de Araújo**. Com colaboração de **Jaco**. A versão publicada neste repositório é a referência atual desta separação. Os créditos e links do autor também estão disponíveis dentro do jogo quando aplicável.
 
 ## Histórico de versões
 
