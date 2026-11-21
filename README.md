@@ -1,7 +1,5 @@
 # SuperMauricio
 
-![Banner de SuperMauricio](./assets/super-mauricio-banner.png)
-
 > aventura cômica de plataforma com mundos, segredos e pontuação, criada por [Gabriel Lúcio de Araújo](https://github.com/gabrielaraujo-eng).
 
 <p align="center">
