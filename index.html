@@ -27,7 +27,10 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="cv"></canvas>
+<canvas id="cv" role="img" aria-label="Área visual do jogo Super Mauricio" aria-describedby="gameInstructions gameStatus"></canvas>
+<p id="gameInstructions" class="sr-only">Use as setas ou A e D para andar, espaço ou seta para cima para pular, Shift ou X para correr e F ou K para atirar quando tiver a flor. O estado textual da partida aparece abaixo.</p>
+<p id="gameStatus" class="sr-only" role="status" aria-live="polite"></p>
+<p id="gameAnnouncements" class="sr-only" role="log" aria-live="assertive"></p>
 
 <section id="menu" class="scr on">
   <h1>MAURÍCIO<small>E OS REMÉDIOS ROUBADOS</small></h1>
@@ -110,7 +113,7 @@
 
 <div id="atoast"></div>
 <div id="toast"></div>
-<div id="tc"><div><button id="tl">◀</button> <button id="tr">▶</button></div><div><button id="ts">F</button> <button id="tj">A</button></div></div>
+<div id="tc"><div><button id="tl" aria-label="Mover para a esquerda">◀</button> <button id="tr" aria-label="Mover para a direita">▶</button></div><div><button id="ts" aria-label="Atirar">F</button> <button id="tj" aria-label="Pular">A</button></div></div>
 
 <script src="script.js"></script>
 </body>

@@ -42,7 +42,9 @@ function beep(f,d,t='square',v=.05,f2){try{AC=AC||new AudioContext();const o=AC.
 
 // ---- ui ----
 const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('playing',st==='play')};
-function toast(m,ms=2800){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms)}
+function announce(m){const e=$('#gameAnnouncements');if(e)e.textContent=m}
+function updateGameStatus(){const e=$('#gameStatus');if(!e||st!=='play'||!P||P.x==null)return;const power=P.gun?'com flor e pistola':P.big?'grande':'normal',foes=ens.filter(x=>!x.d&&!x.rm).length; e.textContent=`Mundo ${wi+1} de 5. Vidas: ${lives}. Moedas: ${coins}. Pontuação: ${score}. Estado: ${P.dead?'derrotado':P.gr?'no chão':'no ar'}. Poder: ${power}. Inimigos ativos próximos: ${foes}. Objetivo: chegar ao final do mundo.`}
+function toast(m,ms=2800){const e=$('#toast');e.textContent=m;e.classList.add('on');announce(m);clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms)}
 function egg(id,m){toast(m);if(found.includes(id))return;found.push(id);try{localStorage.setItem('mauSeg',JSON.stringify(found))}catch(e){}upE();if(found.length>=3)ach('egg3');if(found.length>=5)ach('egg5');beep(988,.1);setTimeout(()=>beep(1319,.3),100)}
 function upE(){$('#eggs').textContent='Segredos '+found.length+'/5';if(found.length>=5)$('#eggs').textContent='Segredos 5/5 ★'}
 
@@ -264,6 +266,7 @@ function rPlay(){
   tx('● x'+String(coins).padStart(2,'0'),110,28,'#fcd800');
   tx('MUNDO '+(wi+1)+'-1',190,16);tx(imp?'1 VIDA':'VIDAS x'+lives,190,28);if(imp)tx(ng?'NG+ IMPOSSIVEL':'IMPOSSIVEL',110,40,'#f55','left',7);if(P.gun)tx('[F] ATIRAR',190,40,'#ff0','left',7);else if(P.big)tx('GRANDE',190,40,'#9f9','left',7);
   if(boss&&!boss.d){tx(ng?'PLANTA':inv?'LEAO':'DR',W-100,50,'#fff','left',7);R(W-100,54,84,6,'#400');R(W-100,54,Math.max(0,84*boss.hp/boss.mx),6,'#e33');R(W-100,54,84,1,'#fff')}
+  updateGameStatus();
 }
 
 // ---- fluxo ----
