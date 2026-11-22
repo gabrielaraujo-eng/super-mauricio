@@ -180,10 +180,11 @@ function build(w){
   const safe=N-26;
   for(let i=18;i<safe;i+=7+Math.floor(r()*6))if(r()<.55+w*.05){const gw=2+(w>1&&r()<.5?1:0);for(let k=0;k<gw;k++)g[10][i+k]=g[11][i+k]=0}
   const ok=(a,b2)=>{for(let k=a;k<=b2;k++)if(!g[10][k])return 0;return 1};
+  const clear=(a,b2,y0,y1)=>a>=0&&b2<N&&y0>=0&&y1<12&&Array.from({length:y1-y0+1},(_,n)=>g[y0+n].slice(a,b2+1)).every(row=>row.every(v=>!v));
   for(let i=12;i<safe;i+=7+Math.floor(r()*6)){
     const f=r();
-    if(f<.3&&ok(i-1,i+3)){const h=2+Math.floor(r()*2);for(let y=10-h;y<10;y++)g[y][i]=g[y][i+1]=7}
-    else if(f<.7&&ok(i,i+5)){const pq=r()<.5;for(let k=0;k<4;k++)g[7][i+k]=k===1?3:k===2?(pq?10:3):2;if(pq){if(g[10][i-1]&&!g[9][i-1])g[9][i-1]=4;if(!g[9][i+4])g[9][i+4]=4}}
+    if(f<.3){const h=2+Math.floor(r()*2);if(ok(i-1,i+3)&&clear(i,i+1,7,9))for(let y=10-h;y<10;y++)g[y][i]=g[y][i+1]=7}
+    else if(f<.7&&ok(i,i+5)&&clear(i,i+3,7,9)){const pq=r()<.5;for(let k=0;k<4;k++)g[7][i+k]=k===1?3:k===2?(pq?10:3):2;if(pq){if(g[10][i-1]&&clear(i-1,i-1,9,9))g[9][i-1]=4;if(!g[9][i+4]&&clear(i+4,i+4,9,9))g[9][i+4]=4}}
     if(ok(i+4,i+5))for(let q=0;q<(imp?10:1);q++)sp.push([i+4+q*1.3,(w>0&&r()<.3+w*.08)?1:0,q]);
   }
   if(w===0)g[6][34]=9;
@@ -206,7 +207,7 @@ const hit=(a,aw,ah,b,bw,bh)=>a.x<b.x+bw&&a.x+aw>b.x&&a.y<b.y+bh&&a.y+ah>b.y;
 function upPlay(){
   if(P.dead){P.dead++;P.vy+=.3;P.y+=P.vy;if(P.dead>110)lose();return}
   if(P.inv>0)P.inv--;
-  const crouchRequested=!!keys.c&&P.gr;if(P.crouch){P.jb=0;if(!crouchRequested)setCrouch(0)}else if(crouchRequested)setCrouch(1);
+  const crouchRequested=!!keys.c&&P.gr&&!P.jb;if(P.crouch&&P.jb>0&&P.gr)setCrouch(0);if(P.crouch){P.jb=0;if(!crouchRequested)setCrouch(0)}else if(crouchRequested)setCrouch(1);
   const tg=P.crouch?0:((keys.r?1:0)-(keys.l?1:0))*(keys.run?2.1:1.4);
   P.vx+=(tg-P.vx)*(P.gr?.18:.08);if(P.crouch&&Math.abs(P.vx)<.05)P.vx=0;if(tg)P.dir=tg>0?1:-1;
   if(P.jb>0){P.jb--;if(P.gr&&!P.crouch){P.vy=hj?-7:-5.6;P.jb=0;beep(300,.16,'square',.05,700)}}
@@ -214,6 +215,7 @@ function upPlay(){
   P.bump=0;mv(P,12,PH());
   if(P.x<cam){P.x=cam;P.vx=0}
   if(P.bump){const[a,b]=P.bump,t=g[b][a];
+    if(t===5&&P.big){g[b][a]=0;score+=50;P.vy=0;fx.push({x:a*T,y:b*T-8,txt:'QUEBROU!',t:45});beep(180,.12,'square',.06,80)}
     if(t===10){g[b][a]=5;pw.push(P.big?{k:'f',x:a*T+2,y:b*T-12,vx:0,vy:0}:{k:'m',x:a*T+2,y:b*T-12,vx:.6,vy:0});beep(500,.2,'sine',.08,900)}
     if(t===8){g[b][a]=5;DIGF[wi]=CODE[wi];try{localStorage.setItem('mauDig',JSON.stringify(DIGF))}catch(e){}ach('dig');if(CODE.every((_,i)=>DIGF[i]!=null))ach('vault');fx.push({x:a*T-30,y:b*T-8,txt:'SENHA '+(wi+1)+': '+CODE[wi],t:150});toast('Mundo '+(wi+1)+': o número é '+CODE[wi]+'. Anote!',4500);beep(988,.1);setTimeout(()=>beep(1319,.3),100)}
     if(t===3||t===9){g[b][a]=5;if(t===9){if(!imp)lives++;fx.push({x:a*T,y:b*T-8,txt:'1UP!',t:60});beep(660,.4)}else{coins++;score+=200;if(coins>=25)ach('coin');fx.push({x:a*T,y:b*T-8,txt:'+200',t:40});beep(988,.08);if(coins>=100){coins=0;if(!imp)lives++}}}}
@@ -328,10 +330,10 @@ addEventListener('keydown',e=>{
   if(st==='menu'){ks=(ks+({ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key]||(e.key.length===1?e.key.toLowerCase():''))).slice(-14);
     if(ks.endsWith('remedio')){rainT=260;egg('rem','Chuva de remédios! Toma um, Maurício.')}
     if(ks.endsWith('UUDDLRLRba')){hj=1;egg('kon','PULO TURBO ativado! Maurício tomou café.')}}
-  const k=KM[e.key];if(k){keys[k]=1;if(k==='j'&&st==='play'&&!e.repeat&&!P.crouch)P.jb=7;if(k==='s'&&!e.repeat)shoot()}
+  const k=KM[e.key];if(k){keys[k]=1;if(k==='j'&&st==='play'&&!e.repeat)P.jb=7;if(k==='s'&&!e.repeat)shoot()}
 });
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=0});
-const tb=(id,k)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=1;if(k==='j'&&st==='play'&&!P.crouch)P.jb=7;if(k==='s')shoot()});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>keys[k]=0))};
+const tb=(id,k)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=1;if(k==='j'&&st==='play')P.jb=7;if(k==='s')shoot()});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>keys[k]=0))};
 tb('#tl','l');tb('#tr','r');tb('#tj','j');tb('#ts','s');tb('#td','c');
 $('#bNew').onclick=newGame;
 $('#bCont').onclick=()=>{const p=loadProgress();P={};imp=0;ng=0;wi=p?p.world:Math.min(4,sv());lives=p?p.lives:3;coins=p?p.coins:0;score=p?p.score:0;card()};
