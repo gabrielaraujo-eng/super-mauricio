@@ -334,7 +334,7 @@ $('#bImp').onclick=()=>{P={};imp=1;ng=0;wi=0;lives=0;coins=0;score=0;cut(INTRO,c
 $('#bAch').onclick=()=>{drawAch();show('ach')};
 function refreshInv(){const b=AD.beat,u=!!b.unlock;$('#bNG').disabled=!u;$('#bNG').textContent=u?'NG+ Invertido':'NG+ (bloqueado)';$('#ngInfo').textContent=u?'NG+ liberado! 1 vida, sem poderes, 10x inimigos e a Planta como chefe real.':'NG+ libera ao zerar: Normal '+(b.norm?'[x]':'[ ]')+'  Impossível '+(b.imp?'[x]':'[ ]')+'  Invertido '+(b.inv?'[x]':'[ ]')}
 $('#bInv').onclick=()=>startInv(0);$('#bNG').onclick=()=>startInv(1);
-const REPO='gabrielaraujo-eng/Curso_senai'; // MUDE AQUI: usuario/repositorio que recebe as sugestões
+const REPO='gabrielaraujo-eng/super-mauricio'; // Repositório que recebe as sugestões deste jogo
 $('#bSug').onclick=()=>{show('suggest');$('#sugTxt').focus()};
 ['#sugTxt','#sugNome'].forEach(q=>{const el=$(q);['keydown','keyup'].forEach(v=>el.addEventListener(v,e=>e.stopPropagation()))});
 $('#bSend').onclick=()=>{
