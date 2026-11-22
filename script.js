@@ -17,7 +17,8 @@ let imp=0,ng=0,pw=[],bul=[],inv=0,st='menu',wi=0,lives=3,coins=0,score=0,g=[],N=
 let cutS=[],cutI=0,cutT=0,cutC=0,cutDone=null,cardT=0,over=0,hj=0,rain=[],rainT=0,found=[],mj=0,ks='',nickN=0,clouds=[],acc=0,last=0;
 try{found=JSON.parse(localStorage.getItem('mauSeg'))||[]}catch(e){}
 const sv=()=>{try{const raw=localStorage.getItem('mauSave');if(raw==null||raw.trim()==='')return 0;const v=Number(raw);if(Number.isInteger(v)&&v>=0&&v<=4)return v;localStorage.removeItem('mauSave');return 0}catch(e){return 0}};
-const setSave=v=>{if(inv||imp)return;try{localStorage.setItem('mauSave',v)}catch(e){}};
+const loadProgress=()=>{try{const raw=localStorage.getItem('mauProgress');if(!raw)return null;const p=JSON.parse(raw);if(p?.version!==1||!Number.isInteger(p.world)||p.world<0||p.world>4||!Number.isInteger(p.lives)||p.lives<0||p.lives>3||!Number.isInteger(p.coins)||p.coins<0||p.coins>99||!Number.isFinite(p.score)||p.score<0){localStorage.removeItem('mauProgress');return null}return p}catch(e){return null}};
+const setSave=v=>{if(inv||imp)return;try{if(v===0){localStorage.setItem('mauSave',0);localStorage.removeItem('mauProgress');return}localStorage.setItem('mauSave',v);localStorage.setItem('mauProgress',JSON.stringify({version:1,world:v,lives,coins,score}))}catch(e){}};
 
 // ---- áudio ----
 const WI=[
@@ -327,7 +328,7 @@ addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=0});
 const tb=(id,k)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=1;if(k==='j'&&st==='play')P.jb=7;if(k==='s')shoot()});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>keys[k]=0))};
 tb('#tl','l');tb('#tr','r');tb('#tj','j');tb('#ts','s');
 $('#bNew').onclick=newGame;
-$('#bCont').onclick=()=>{P={};imp=0;ng=0;wi=Math.min(4,sv());lives=3;coins=0;score=0;card()};
+$('#bCont').onclick=()=>{const p=loadProgress();P={};imp=0;ng=0;wi=p?p.world:Math.min(4,sv());lives=p?p.lives:3;coins=p?p.coins:0;score=p?p.score:0;card()};
 $('#bCtl').onclick=()=>show('controls');
 $('#bCred').onclick=()=>show('credits');
 $('#bImp').onclick=()=>{P={};imp=1;ng=0;wi=0;lives=0;coins=0;score=0;cut(INTRO,card)};
