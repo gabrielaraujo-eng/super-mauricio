@@ -16,7 +16,7 @@ const WD=[
 let imp=0,ng=0,pw=[],bul=[],inv=0,st='menu',wi=0,lives=3,coins=0,score=0,g=[],N=0,ens=[],proj=[],items=[],fx=[],boss=null,P={},cam=0,keys={},tm=0,flagX=0;
 let cutS=[],cutI=0,cutT=0,cutC=0,cutDone=null,cardT=0,over=0,hj=0,rain=[],rainT=0,found=[],mj=0,ks='',nickN=0,clouds=[],acc=0,last=0;
 try{found=JSON.parse(localStorage.getItem('mauSeg'))||[]}catch(e){}
-const sv=()=>{try{return+localStorage.getItem('mauSave')||0}catch(e){return 0}};
+const sv=()=>{try{const raw=localStorage.getItem('mauSave');if(raw==null||raw.trim()==='')return 0;const v=Number(raw);if(Number.isInteger(v)&&v>=0&&v<=4)return v;localStorage.removeItem('mauSave');return 0}catch(e){return 0}};
 const setSave=v=>{if(inv||imp)return;try{localStorage.setItem('mauSave',v)}catch(e){}};
 
 // ---- áudio ----
