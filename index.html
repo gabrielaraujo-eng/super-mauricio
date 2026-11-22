@@ -28,7 +28,7 @@
 </head>
 <body>
 <canvas id="cv" role="img" aria-label="Área visual do jogo Super Mauricio" aria-describedby="gameInstructions gameStatus"></canvas>
-<p id="gameInstructions" class="sr-only">Use as setas ou A e D para andar, espaço ou seta para cima para pular, Shift ou X para correr e F ou K para atirar quando tiver a flor. O estado textual da partida aparece abaixo.</p>
+<p id="gameInstructions" class="sr-only">Use as setas ou A e D para andar, seta para baixo ou C para agachar, espaço ou seta para cima para pular, Shift ou X para correr e F ou K para atirar quando tiver a flor. O estado textual da partida aparece abaixo.</p>
 <p id="gameStatus" class="sr-only" role="status" aria-live="polite"></p>
 <p id="gameAnnouncements" class="sr-only" role="log" aria-live="assertive"></p>
 
@@ -52,6 +52,7 @@
   <div class="box">
     <p>Andar: setas ou A / D</p>
     <p>Pular: espaço, seta pra cima, W ou Z (segure para pular mais alto)</p>
+    <p>Agachar: seta pra baixo ou C (somente no chão; solte para levantar)</p>
     <p>Correr: Shift ou X</p>
     <p>Atirar: F ou K (só depois de pegar a flor)</p>
     <p>Blocos ? especiais dão cogumelo (cresce e aguenta 1 tapa) e flor (pistola).</p>
@@ -113,7 +114,7 @@
 
 <div id="atoast"></div>
 <div id="toast"></div>
-<div id="tc"><div><button id="tl" aria-label="Mover para a esquerda">◀</button> <button id="tr" aria-label="Mover para a direita">▶</button></div><div><button id="ts" aria-label="Atirar">F</button> <button id="tj" aria-label="Pular">A</button></div></div>
+<div id="tc"><div><button id="tl" aria-label="Mover para a esquerda">◀</button> <button id="tr" aria-label="Mover para a direita">▶</button></div><div><button id="ts" aria-label="Atirar">F</button> <button id="tj" aria-label="Pular">A</button> <button id="td" aria-label="Agachar">▼</button></div></div>
 
 <script src="script.js"></script>
 </body>

@@ -195,8 +195,10 @@ function build(w){
   if(imp)for(const row of g)for(let x=0;x<N;x++)if(row[x]===10)row[x]=3;
   const pb=P.big?1:0,pg=P.gun?1:0;P={x:32,y:pb?136:144,vx:0,vy:0,dir:1,gr:0,dead:0,jb:0,big:pb,gun:pg,inv:0};
 }
-const PH=()=>P.big?24:16;
-function killP(f){if(P.dead)return;if(!f){if(P.inv>0)return;if(P.big||P.gun){if(P.big)P.y+=8;P.big=0;P.gun=0;P.inv=90;beep(250,.3,'square',.06,100);toast('Perdeu o poder!',1500);return}}P.dead=1;P.vy=-5;P.big=0;P.gun=0;beep(400,.8,'sawtooth',.06,60);if(stat('die')>=10)ach('die10');if(f)ach('pit')}
+const RH=()=>P.big?24:16,CH=()=>P.big?16:12,PH=()=>P.crouch?CH():RH();
+function canFit(x,y,w,h){const x0=Math.floor(x/T),x1=Math.floor((x+w-1)/T),y0=Math.floor(y/T),y1=Math.floor((y+h-1)/T);for(let ty=y0;ty<=y1;ty++)for(let tx2=x0;tx2<=x1;tx2++)if(sol(tx2,ty))return 0;return 1}
+function setCrouch(on){if(!P.gr||P.dead)return 0;if(on&&!P.crouch){P.y+=RH()-CH();P.crouch=1;return 1}if(!on&&P.crouch){const d=RH()-CH();if(!canFit(P.x,P.y-d,12,RH()))return 0;P.y-=d;P.crouch=0;return 1}return !!P.crouch;}
+function killP(f){if(P.dead)return;if(!f){if(P.inv>0)return;if(P.big||P.gun){if(P.crouch){if(!P.big)P.y-=RH()-CH();P.crouch=0}else if(P.big)P.y+=8;P.big=0;P.gun=0;P.inv=90;beep(250,.3,'square',.06,100);toast('Perdeu o poder!',1500);return}}P.dead=1;P.vy=-5;P.big=0;P.gun=0;P.crouch=0;beep(400,.8,'sawtooth',.06,60);if(stat('die')>=10)ach('die10');if(f)ach('pit')}
 function hurtBoss(){const b=boss;b.hp--;b.inv=70;beep(120,.3,'square',.08,60);fx.push({x:b.x-6,y:b.y-8,txt:ng?'Folhada!':inv?'Rugiu!':'Receitou!',t:60});if(b.hp<=0){b.d=1;items.push({x:b.x+6,y:146});score+=2000}}
 function shoot(){if(st!=='play'||!P.gun||P.dead||bul.length>=2)return;bul.push({x:P.x+(P.dir>0?14:-4),y:P.y+(P.big?15:10),vx:P.dir*4.5,t:0});beep(700,.08,'square',.05,200)}
 const drawPw=it=>{const x=Math.round(it.x-cam),y=Math.round(it.y);if(it.k==='m'){R(x,y,12,7,'#e33');R(x+2,y+1,3,3,'#fff');R(x+7,y+2,3,3,'#fff');R(x+2,y+7,8,5,'#f0d8b0');R(x+4,y+8,1,2,'#000');R(x+7,y+8,1,2,'#000')}else{R(x+5,y+6,2,6,'#2a2');R(x+2,y+8,3,2,'#2a2');R(x+3,y,6,6,'#f60');R(x+5,y+2,2,2,'#ff0');R(x+2,y+2,2,2,'#f60');R(x+8,y+2,2,2,'#f60')}};
@@ -204,9 +206,10 @@ const hit=(a,aw,ah,b,bw,bh)=>a.x<b.x+bw&&a.x+aw>b.x&&a.y<b.y+bh&&a.y+ah>b.y;
 function upPlay(){
   if(P.dead){P.dead++;P.vy+=.3;P.y+=P.vy;if(P.dead>110)lose();return}
   if(P.inv>0)P.inv--;
-  const tg=((keys.r?1:0)-(keys.l?1:0))*(keys.run?2.1:1.4);
+  const crouchRequested=!!keys.c&&P.gr;if(P.crouch){P.jb=0;if(!crouchRequested)setCrouch(0)}else if(crouchRequested)setCrouch(1);
+  const tg=P.crouch?0:((keys.r?1:0)-(keys.l?1:0))*(keys.run?2.1:1.4);
   P.vx+=(tg-P.vx)*(P.gr?.18:.08);if(tg)P.dir=tg>0?1:-1;
-  if(P.jb>0){P.jb--;if(P.gr){P.vy=hj?-7:-5.6;P.jb=0;beep(300,.16,'square',.05,700)}}
+  if(P.jb>0){P.jb--;if(P.gr&&!P.crouch){P.vy=hj?-7:-5.6;P.jb=0;beep(300,.16,'square',.05,700)}}
   P.vy=Math.min(6,P.vy+(keys.j&&P.vy<0?.2:.42));
   P.bump=0;mv(P,12,PH());
   if(P.x<cam){P.x=cam;P.vx=0}
@@ -259,12 +262,12 @@ function rPlay(){
   if(boss){const b=boss;if(!b.d){if(!b.inv||((b.t>>2)&1))(ng?plant:inv?lion:doc)(b.x-cam,b.y,b.dir<0?-1:1,1,0,(b.t>>3)&1)}else (ng?plant:inv?lion:doc)(b.x-cam,b.y+14,-1,.55,0,0)}
   proj.forEach(p=>shot(p.x-cam,p.y));
   if((!P.dead||P.dead<110)&&(P.inv<=0||(tm>>2)&1)){const px=Math.round(P.x-cam),py=Math.round(P.y),f=P.gr&&Math.abs(P.vx)>.3?((tm>>2)&1):0;
-    if(P.big){c.save();c.translate(0,py);c.scale(1,1.5);mau(px,0,P.dir,f);c.restore()}else mau(px,py,P.dir,f);
-    if(P.gun){const gy=py+(P.big?13:9),o=P.dir>0?9:-3;R(px+o,gy,6,3,'#555');R(px+o+(P.dir>0?0:2),gy+3,2,3,'#333');R(px+o+(P.dir>0?5:0),gy-1,1,2,'#999')}}
+    if(P.crouch){c.save();c.translate(px,py);c.scale(1,P.big?1:.75);mau(0,0,P.dir,f);c.restore()}else if(P.big){c.save();c.translate(0,py);c.scale(1,1.5);mau(px,0,P.dir,f);c.restore()}else mau(px,py,P.dir,f);
+    if(P.gun){const gy=py+(P.crouch?8:P.big?13:9),o=P.dir>0?9:-3;R(px+o,gy,6,3,'#555');R(px+o+(P.dir>0?0:2),gy+3,2,3,'#333');R(px+o+(P.dir>0?5:0),gy-1,1,2,'#999')}}
   fx.forEach(f=>tx(f.txt,f.x-cam,f.y,'#fff','left',7));
   tx('MAURICIO',12,16);tx(String(score).padStart(6,'0'),12,28);
   tx('● x'+String(coins).padStart(2,'0'),110,28,'#fcd800');
-  tx('MUNDO '+(wi+1)+'-1',190,16);tx(imp?'1 VIDA':'VIDAS x'+lives,190,28);if(imp)tx(ng?'NG+ IMPOSSIVEL':'IMPOSSIVEL',110,40,'#f55','left',7);if(P.gun)tx('[F] ATIRAR',190,40,'#ff0','left',7);else if(P.big)tx('GRANDE',190,40,'#9f9','left',7);
+  tx('MUNDO '+(wi+1)+'-1',190,16);tx(imp?'1 VIDA':'VIDAS x'+lives,190,28);if(P.crouch)tx('AGACHADO',190,40,'#9f9','left',7);else if(imp)tx(ng?'NG+ IMPOSSIVEL':'IMPOSSIVEL',110,40,'#f55','left',7);else if(P.gun)tx('[F] ATIRAR',190,40,'#ff0','left',7);else if(P.big)tx('GRANDE',190,40,'#9f9','left',7);
   if(boss&&!boss.d){tx(ng?'PLANTA':inv?'LEAO':'DR',W-100,50,'#fff','left',7);R(W-100,54,84,6,'#400');R(W-100,54,Math.max(0,84*boss.hp/boss.mx),6,'#e33');R(W-100,54,84,1,'#fff')}
   updateGameStatus();
 }
@@ -318,18 +321,18 @@ cv.addEventListener('pointerdown',e=>{
 addEventListener('pointerdown',e=>{if((st==='cut'||st==='card')&&e.target!==cv)adv()});
 
 // ---- entrada ----
-const KM={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'j',w:'j',W:'j',z:'j',Z:'j',' ':'j',Shift:'run',x:'run',X:'run',f:'s',F:'s',k:'s',K:'s'};
+const KM={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'j',w:'j',W:'j',z:'j',Z:'j',' ':'j',ArrowDown:'c',c:'c',C:'c',Shift:'run',x:'run',X:'run',f:'s',F:'s',k:'s',K:'s'};
 addEventListener('keydown',e=>{
   if(e.key===' '||e.key.startsWith('Arrow'))e.preventDefault();
   if(st==='cut'||st==='card'){if(e.key==='Enter'||e.key===' ')adv();return}
   if(st==='menu'){ks=(ks+({ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key]||(e.key.length===1?e.key.toLowerCase():''))).slice(-14);
     if(ks.endsWith('remedio')){rainT=260;egg('rem','Chuva de remédios! Toma um, Maurício.')}
     if(ks.endsWith('UUDDLRLRba')){hj=1;egg('kon','PULO TURBO ativado! Maurício tomou café.')}}
-  const k=KM[e.key];if(k){keys[k]=1;if(k==='j'&&st==='play'&&!e.repeat)P.jb=7;if(k==='s'&&!e.repeat)shoot()}
+  const k=KM[e.key];if(k){keys[k]=1;if(k==='j'&&st==='play'&&!e.repeat&&!P.crouch)P.jb=7;if(k==='s'&&!e.repeat)shoot()}
 });
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=0});
-const tb=(id,k)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=1;if(k==='j'&&st==='play')P.jb=7;if(k==='s')shoot()});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>keys[k]=0))};
-tb('#tl','l');tb('#tr','r');tb('#tj','j');tb('#ts','s');
+const tb=(id,k)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=1;if(k==='j'&&st==='play'&&!P.crouch)P.jb=7;if(k==='s')shoot()});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>keys[k]=0))};
+tb('#tl','l');tb('#tr','r');tb('#tj','j');tb('#ts','s');tb('#td','c');
 $('#bNew').onclick=newGame;
 $('#bCont').onclick=()=>{const p=loadProgress();P={};imp=0;ng=0;wi=p?p.world:Math.min(4,sv());lives=p?p.lives:3;coins=p?p.coins:0;score=p?p.score:0;card()};
 $('#bCtl').onclick=()=>show('controls');
