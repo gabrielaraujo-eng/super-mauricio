@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gabrielaraujo-eng.github.io/super-mauricio/sitemap.xml

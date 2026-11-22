@@ -4,6 +4,7 @@
 :root[data-theme="dark"]{--sky:#3a6fd8;--panel:#050c2a}
 html,body{height:100%;margin:0;background:var(--sky);overflow:hidden;color:var(--ink);font-family:"Press Start 2P","Courier New",monospace;user-select:none;-webkit-user-select:none}
 #cv{position:fixed;left:50%;bottom:0;transform:translateX(-50%);image-rendering:pixelated}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center;z-index:5;line-height:1.6;font-size:.7rem}
 .scr.on{display:flex}
 #menu{pointer-events:none;justify-content:flex-start;padding-top:7vh}
