@@ -18,7 +18,7 @@
 - **[Ver o código no GitHub](https://github.com/gabrielaraujo-eng/super-mauricio)**
 - **[Abrir o Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/)**
 
-A versão atual identificada neste repositório é **2.4** e permanece na raiz do projeto.
+A versão atual identificada neste repositório é **2.5** e permanece na raiz do projeto.
 
 ## O que foi melhorado nesta separação
 
@@ -100,3 +100,4 @@ As versões antigas preservadas foram organizadas em [`versoes-antigas/`](./vers
 - `mauricio2.2`
 - `mauricio2.2.1`
 - `mauricio2.3`
+- `mauricio2.4`
