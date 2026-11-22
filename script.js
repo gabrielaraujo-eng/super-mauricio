@@ -208,7 +208,7 @@ function upPlay(){
   if(P.inv>0)P.inv--;
   const crouchRequested=!!keys.c&&P.gr;if(P.crouch){P.jb=0;if(!crouchRequested)setCrouch(0)}else if(crouchRequested)setCrouch(1);
   const tg=P.crouch?0:((keys.r?1:0)-(keys.l?1:0))*(keys.run?2.1:1.4);
-  P.vx+=(tg-P.vx)*(P.gr?.18:.08);if(tg)P.dir=tg>0?1:-1;
+  P.vx+=(tg-P.vx)*(P.gr?.18:.08);if(P.crouch&&Math.abs(P.vx)<.05)P.vx=0;if(tg)P.dir=tg>0?1:-1;
   if(P.jb>0){P.jb--;if(P.gr&&!P.crouch){P.vy=hj?-7:-5.6;P.jb=0;beep(300,.16,'square',.05,700)}}
   P.vy=Math.min(6,P.vy+(keys.j&&P.vy<0?.2:.42));
   P.bump=0;mv(P,12,PH());
