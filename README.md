@@ -18,7 +18,7 @@
 - **[Ver o código no GitHub](https://github.com/gabrielaraujo-eng/super-mauricio)**
 - **[Abrir o Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/)**
 
-A versão atual identificada neste repositório é **2.7** e permanece na raiz do projeto.
+A versão atual identificada neste repositório é **2.8** e permanece na raiz do projeto.
 
 ## O que foi melhorado nesta separação
 
@@ -39,6 +39,7 @@ Esta versão foi organizada como um projeto independente a partir do jogo public
 | --- | --- | --- |
 | Andar | setas ou `A`/`D` | controles na tela quando disponíveis |
 | Pular | tecla indicada na interface | botão de pulo |
+| Agachar | seta para baixo ou `C` | botão de agachar |
 | Navegar nos menus | setas e `Enter` | tocar nos botões |
 | Abrir controles | botão **Controles** | botão na interface |
 | Mundo Invertido | botão do menu após desbloquear | botão na interface |
@@ -103,3 +104,4 @@ As versões antigas preservadas foram organizadas em [`versoes-antigas/`](./vers
 - `mauricio2.4`
 - `mauricio2.5`
 - `mauricio2.6`
+- `mauricio2.7`
