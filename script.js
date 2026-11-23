@@ -13,12 +13,18 @@ const WD=[
 {n:'Laboratório',sky:'#3a6fc0',e:['Bactéria Verde','Tubo de Ensaio Espinhoso'],col:['#58c048','#a0e8c8'],gl:'#2a2'},
 {n:'Consultório do Doutor',sky:'#2c4a98',e:['Receita Ilegível','Estetoscópio Bravo'],col:['#f0e8b0','#707080'],gl:'#000'}];
 
-let imp=0,ng=0,pw=[],bul=[],inv=0,st='menu',wi=0,lives=3,coins=0,score=0,g=[],N=0,ens=[],proj=[],items=[],fx=[],boss=null,P={},cam=0,keys={},tm=0,flagX=0;
+let imp=0,ng=0,pw=[],bul=[],inv=0,speed=0,st='menu',wi=0,lives=3,coins=0,score=0,g=[],N=0,ens=[],proj=[],items=[],fx=[],boss=null,P={},cam=0,keys={},tm=0,flagX=0;
+	let speedElapsed=0,speedDeaths=0,speedAttempts=0,speedFinal=0,speedResult=null,speedData={best:{},runs:{},stats:{attempts:0,deaths:0,completed:0,records:0}};
+	try{const raw=localStorage.getItem('mauSpeedrun');if(raw){const parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object')speedData=Object.assign(speedData,parsed)}}catch(e){}
 let cutS=[],cutI=0,cutT=0,cutC=0,cutDone=null,cardT=0,over=0,hj=0,rain=[],rainT=0,found=[],mj=0,ks='',nickN=0,clouds=[],acc=0,last=0;
 try{found=JSON.parse(localStorage.getItem('mauSeg'))||[]}catch(e){}
 const sv=()=>{try{const raw=localStorage.getItem('mauSave');if(raw==null||raw.trim()==='')return 0;const v=Number(raw);if(Number.isInteger(v)&&v>=0&&v<=4)return v;localStorage.removeItem('mauSave');return 0}catch(e){return 0}};
 const loadProgress=()=>{try{const raw=localStorage.getItem('mauProgress');if(!raw)return null;const p=JSON.parse(raw);if(p?.version!==1||!Number.isInteger(p.world)||p.world<0||p.world>4||!Number.isInteger(p.lives)||p.lives<0||p.lives>3||!Number.isInteger(p.coins)||p.coins<0||p.coins>99||!Number.isFinite(p.score)||p.score<0){localStorage.removeItem('mauProgress');return null}return p}catch(e){return null}};
-const setSave=v=>{if(inv||imp)return;try{if(v===0){localStorage.setItem('mauSave',0);localStorage.removeItem('mauProgress');return}localStorage.setItem('mauSave',v);localStorage.setItem('mauProgress',JSON.stringify({version:1,world:v,lives,coins,score}))}catch(e){}};
+const setSave=v=>{if(inv||imp||speed)return;try{if(v===0){localStorage.setItem('mauSave',0);localStorage.removeItem('mauProgress');return}localStorage.setItem('mauSave',v);localStorage.setItem('mauProgress',JSON.stringify({version:1,world:v,lives,coins,score}))}catch(e){}};
+	const speedKey=w=>String(w);
+	const speedFormat=ms=>{const total=Math.max(0,Math.round(ms)),minutes=Math.floor(total/60000),seconds=Math.floor(total/1000)%60,centis=Math.floor(total/10)%100;return String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0')+'.'+String(centis).padStart(2,'0')};
+	function saveSpeed(){try{localStorage.setItem('mauSpeedrun',JSON.stringify(speedData))}catch(e){}}
+	function finishSpeedrun(world){const key=speedKey(world),time=Math.round(speedElapsed),old=Number.isFinite(speedData.best[key])?speedData.best[key]:null,runs=Array.isArray(speedData.runs[key])?speedData.runs[key]:[],entry={time,deaths:speedDeaths,attempts:speedAttempts,at:Date.now()+Math.random()};runs.push(entry);runs.sort((a,b)=>a.time-b.time||a.at-b.at);const rank=runs.indexOf(entry)+1;speedData.runs[key]=runs.slice(0,10);const record=old===null||time<old;if(record){speedData.best[key]=time;speedData.stats.records=(speedData.stats.records||0)+1}speedData.stats.completed=(speedData.stats.completed||0)+1;speedData.stats.attempts=(speedData.stats.attempts||0)+speedAttempts;speedData.stats.deaths=(speedData.stats.deaths||0)+speedDeaths;speedResult={world,time,best:speedData.best[key],old,rank:rank||1,record,deaths:speedDeaths,attempts:speedAttempts,top:runs.slice(0,5)};saveSpeed()}
 
 // ---- áudio ----
 const WI=[
@@ -147,7 +153,7 @@ const IMP_OUTRO=OUTRO.concat([{t:'Modo Impossível zerado, com uma vida só. Mau
 function cut(s,done){st='cut';cutS=s;cutI=0;cutT=0;cutC=0;cutDone=done;show(null)}
 function adv(){
   if(st==='cut'){const l=cutS[cutI].t.length;if(cutC<l){cutC=l;return}cutI++;cutT=0;cutC=0;if(cutI>=cutS.length)cutDone()}
-  else if(st==='card'&&cardT>20){over?toMenu():startLevel()}
+  else if(st==='card'&&cardT>20){over||speedFinal?toMenu():startLevel()}
 }
 function wrap(s,mw){const o=[];let l='';for(const w of s.split(' ')){if(c.measureText(l+w).width>mw){o.push(l.trim());l=''}l+=w+' '}o.push(l.trim());return o}
 function rCut(){
@@ -207,6 +213,7 @@ function shoot(){if(st!=='play'||!P.gun||P.dead||bul.length>=2)return;bul.push({
 const drawPw=it=>{const x=Math.round(it.x-cam),y=Math.round(it.y);if(it.k==='m'){R(x,y,12,7,'#e33');R(x+2,y+1,3,3,'#fff');R(x+7,y+2,3,3,'#fff');R(x+2,y+7,8,5,'#f0d8b0');R(x+4,y+8,1,2,'#000');R(x+7,y+8,1,2,'#000')}else{R(x+5,y+6,2,6,'#2a2');R(x+2,y+8,3,2,'#2a2');R(x+3,y,6,6,'#f60');R(x+5,y+2,2,2,'#ff0');R(x+2,y+2,2,2,'#f60');R(x+8,y+2,2,2,'#f60')}};
 const hit=(a,aw,ah,b,bw,bh)=>a.x<b.x+bw&&a.x+aw>b.x&&a.y<b.y+bh&&a.y+ah>b.y;
 function upPlay(){
+  if(speed&&!P.dead) speedElapsed+=16.67;
   if(P.dead){P.dead++;P.vy+=.3;P.y+=P.vy;if(P.dead>110)lose();return}
   if(P.inv>0)P.inv--;
   const crouchRequested=!!keys.c&&P.gr&&!P.jb;if(P.crouch&&P.jb>0&&P.gr)setCrouch(0);if(P.crouch){P.jb=0;if(!crouchRequested)setCrouch(0)}else if(crouchRequested)setCrouch(1);
@@ -271,22 +278,24 @@ function rPlay(){
   fx.forEach(f=>tx(f.txt,f.x-cam,f.y,'#fff','left',7));
   tx('MAURICIO',12,16);tx(String(score).padStart(6,'0'),12,28);
   tx('● x'+String(coins).padStart(2,'0'),110,28,'#fcd800');
-  tx('MUNDO '+(wi+1)+'-1',190,16);tx(imp?'1 VIDA':'VIDAS x'+lives,190,28);if(P.crouch)tx('AGACHADO',190,40,'#9f9','left',7);else if(imp)tx(ng?'NG+ IMPOSSIVEL':'IMPOSSIVEL',110,40,'#f55','left',7);else if(P.gun)tx('[F] ATIRAR',190,40,'#ff0','left',7);else if(P.big)tx('GRANDE',190,40,'#9f9','left',7);
+  tx('MUNDO '+(wi+1)+'-1',190,16);tx(imp?'1 VIDA':'VIDAS x'+lives,190,28);if(speed){tx('SPEEDRUN',12,40,'#fcd800','left',6);tx(speedFormat(speedElapsed),75,40,'#fff','left',7);tx('REC '+(speedData.best[speedKey(wi)]!=null?speedFormat(speedData.best[speedKey(wi)]):'--:--.--'),175,40,'#9fd','left',6)}else if(P.crouch)tx('AGACHADO',190,40,'#9f9','left',7);else if(imp)tx(ng?'NG+ IMPOSSIVEL':'IMPOSSIVEL',110,40,'#f55','left',7);else if(P.gun)tx('[F] ATIRAR',190,40,'#ff0','left',7);else if(P.big)tx('GRANDE',190,40,'#9f9','left',7);
   if(boss&&!boss.d){tx(ng?'PLANTA':inv?'LEAO':'DR',W-100,50,'#fff','left',7);R(W-100,54,84,6,'#400');R(W-100,54,Math.max(0,84*boss.hp/boss.mx),6,'#e33');R(W-100,54,84,1,'#fff')}
   updateGameStatus();
 }
 
 // ---- fluxo ----
-function startLevel(){ach('first');build(wi);st='play';show(null);document.body.classList.add('playing')}
+function startLevel(){ach('first');build(wi);if(speed){speedElapsed=0;speedDeaths=0;speedAttempts=0;speedResult=null;speedAttempts++;}st='play';show(null);document.body.classList.add('playing')}
 function card(){st='card';cardT=0;over=0;setSave(wi);show(null);document.body.classList.remove('playing')}
-function levelWin(){wi++;if(wi===3)ach('half');
+function levelWin(){const completed=wi;if(speed)finishSpeedrun(completed);wi++;if(wi===3&&!speed)ach('half');
   if(wi>=5){setSave(0);const k=ng?'ng':inv?'inv':imp?'imp':'norm';AD.beat[k]=1;if(!inv)ach('boss');ach(k==='norm'?'boss':k);
     if(AD.beat.norm&&AD.beat.imp&&AD.beat.inv&&!AD.beat.unlock){AD.beat.unlock=1;ach('unlock');toast('NG+ liberado no Cofre Secreto!',4500)}
-    saveA();cut(ng?NG_OUTRO:inv?INV_OUTRO:imp?IMP_OUTRO:OUTRO,toMenu)}else card()}
-function lose(){lives--;if(lives<0){st='card';over=1;cardT=0;document.body.classList.remove('playing')}else build(wi)}
-function toMenu(){st='menu';over=0;inv=0;imp=0;ng=0;document.documentElement.style.filter='';show('menu');refresh();document.body.classList.remove('playing')}
+    saveA();if(speed){speedFinal=1;st='card';cardT=0;show(null);document.body.classList.remove('playing')}else cut(ng?NG_OUTRO:inv?INV_OUTRO:imp?IMP_OUTRO:OUTRO,toMenu)}else if(speed){speedFinal=0;st='card';cardT=0;show(null);document.body.classList.remove('playing')}else card()}
+function lose(){lives--;if(speed){speedDeaths++;speedAttempts++;speedData.stats.deaths=(speedData.stats.deaths||0)+1;saveSpeed()}if(lives<0){st='card';over=1;cardT=0;document.body.classList.remove('playing')}else build(wi)}
+function toMenu(){st='menu';over=0;speed=0;speedFinal=0;speedResult=null;inv=0;imp=0;ng=0;document.documentElement.style.filter='';show('menu');refresh();document.body.classList.remove('playing')}
 function rCard(){
-  setBg('#000','#000','#000');R(0,0,W,H,'#000');const d=WL()[wi];
+  setBg('#000','#000','#000');R(0,0,W,H,'#000');
+  if(speed&&speedResult&&!over){const r=speedResult;tx('SPEEDRUN',W/2,22,'#fcd800','center',10);tx('MUNDO '+(r.world+1)+'-1 CONCLUÍDO',W/2,42,'#fff','center',7);tx(r.record?'NOVO RECORDE PESSOAL!':'FASE CONCLUÍDA!',W/2,62,r.record?'#58e058':'#fff','center',7);tx('TEMPO '+speedFormat(r.time),W/2,84,'#fcd800','center',10);tx('MELHOR '+speedFormat(r.best),W/2,101,'#9fd','center',7);if(!r.record&&r.old!==null)tx('+'+speedFormat(r.time-r.old)+' acima do recorde',W/2,116,'#f99','center',6);else if(r.record&&r.old!==null)tx('-'+speedFormat(r.old-r.time)+' de melhoria',W/2,116,'#58e058','center',6);tx('POSIÇÃO #'+r.rank,W/2,124,'#fcd800','center',7);tx('TENTATIVAS '+r.attempts+'  MORTES '+r.deaths,W/2,136,'#fff','center',6);tx('TOP 5',W/2,148,'#fff','center',6);r.top.forEach((run,i)=>tx((i+1)+'. '+speedFormat(run.time),W/2,157+i*6,'#9fd','center',5));tx(speedFinal?'Toque ou Enter: voltar ao menu':'Toque ou Enter: próxima fase',W/2,188,'#fcd800','center',5);return}
+  const d=WL()[wi];
   if(over){tx('FIM DE JOGO',W/2,80,'#e8341c','center',16);tx(ng?'A Planta tomou conta de tudo.':inv?'O Leão do PROERD ficou com tudo.':'O Dr. Receitus ficou com tudo.',W/2,112,'#fff','center');tx('Toque ou Enter',W/2,150,'#fcd800','center',7);return}
   if(imp)tx(ng?'NG+ IMPOSSIVEL':'MODO IMPOSSIVEL',W/2,34,'#f55','center',8);tx('MUNDO '+(wi+1)+'-1',W/2,56,'#fff','center',16);tx(d.n,W/2,80,'#fcd800','center');
   tx('Inimigos:',W/2,104,'#fff','center',7);tx(d.e[0],W/2,118,'#9fd','center',7);tx(d.e[1]+' (espinhos)',W/2,130,'#f99','center',7);
@@ -295,7 +304,8 @@ function rCard(){
 }
 const refresh=()=>{$('#bCont').disabled=sv()<=0};
 function startInv(n){P={};inv=1;imp=n?1:0;ng=n?1:0;document.documentElement.style.filter=n?'':'hue-rotate(95deg) saturate(1.25)';wi=0;lives=n?0:3;coins=0;score=0;cut(n?NG_INTRO:INV_INTRO,card)}
-function newGame(){P={};imp=0;ng=0;wi=0;lives=3;coins=0;score=0;setSave(0);cut(INTRO,card)}
+function newGame(){P={};speed=0;imp=0;ng=0;wi=0;lives=3;coins=0;score=0;setSave(0);cut(INTRO,card)}
+function startSpeedrun(){P={};speed=1;imp=0;ng=0;inv=0;wi=0;lives=3;coins=0;score=0;speedFinal=0;speedResult=null;speedElapsed=0;speedDeaths=0;speedAttempts=0;cut(INTRO,card)}
 
 // ---- menu ----
 function rMenu(){
@@ -338,6 +348,7 @@ addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=0});
 const tb=(id,k)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=1;if(k==='j'&&st==='play')P.jb=7;if(k==='s')shoot()});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>keys[k]=0))};
 tb('#tl','l');tb('#tr','r');tb('#tj','j');tb('#ts','s');tb('#td','c');
 $('#bNew').onclick=newGame;
+	$('#bSpeed').onclick=startSpeedrun;
 $('#bCont').onclick=()=>{const p=loadProgress();P={};imp=0;ng=0;wi=p?p.world:Math.min(4,sv());lives=p?p.lives:3;coins=p?p.coins:0;score=p?p.score:0;card()};
 $('#bCtl').onclick=()=>show('controls');
 $('#bCred').onclick=()=>show('credits');
