@@ -198,7 +198,9 @@ function build(w){
 }
 const RH=()=>P.big?24:16,CH=()=>P.big?16:12,PH=()=>P.crouch?CH():RH();
 function canFit(x,y,w,h){const x0=Math.floor(x/T),x1=Math.floor((x+w-1)/T),y0=Math.floor(y/T),y1=Math.floor((y+h-1)/T);for(let ty=y0;ty<=y1;ty++)for(let tx2=x0;tx2<=x1;tx2++)if(sol(tx2,ty))return 0;return 1}
-function setCrouch(on){if(!P.gr||P.dead)return 0;if(on&&!P.crouch){P.y+=RH()-CH();P.crouch=1;return 1}if(!on&&P.crouch){const d=RH()-CH();if(!canFit(P.x,P.y-d,12,RH()))return 0;P.y-=d;P.crouch=0;return 1}return !!P.crouch;}
+function canStandAt(x,y){if(!canFit(x,y,12,RH()))return 0;const foot=y+RH(),left=Math.floor(x/T),right=Math.floor((x+11)/T),row=Math.floor(foot/T);return sol(left,row)||sol(right,row)}
+function findStandingSpot(){const d=RH()-CH(),y=P.y-d;if(canStandAt(P.x,y))return P.x;for(let offset=1;offset<=48;offset++){for(const direction of [-1,1]){const x=P.x+offset*direction;if(x>=0&&x+12<=N*T&&canStandAt(x,y))return x}}return null}
+function setCrouch(on){if(!P.gr||P.dead)return 0;if(on&&!P.crouch){P.y+=RH()-CH();P.crouch=1;return 1}if(!on&&P.crouch){const d=RH()-CH(),x=findStandingSpot();if(x===null)return 0;P.x=x;P.y-=d;P.crouch=0;return 1}return !!P.crouch;}
 function killP(f){if(P.dead)return;if(!f){if(P.inv>0)return;if(P.big||P.gun){if(P.crouch){if(!P.big)P.y-=RH()-CH();P.crouch=0}else if(P.big)P.y+=8;P.big=0;P.gun=0;P.inv=90;beep(250,.3,'square',.06,100);toast('Perdeu o poder!',1500);return}}P.dead=1;P.vy=-5;P.big=0;P.gun=0;P.crouch=0;beep(400,.8,'sawtooth',.06,60);if(stat('die')>=10)ach('die10');if(f)ach('pit')}
 function hurtBoss(){const b=boss;b.hp--;b.inv=70;beep(120,.3,'square',.08,60);fx.push({x:b.x-6,y:b.y-8,txt:ng?'Folhada!':inv?'Rugiu!':'Receitou!',t:60});if(b.hp<=0){b.d=1;items.push({x:b.x+6,y:146});score+=2000}}
 function shoot(){if(st!=='play'||!P.gun||P.dead||bul.length>=2)return;bul.push({x:P.x+(P.dir>0?14:-4),y:P.y+(P.big?15:10),vx:P.dir*4.5,t:0});beep(700,.08,'square',.05,200)}
