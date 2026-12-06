@@ -16,14 +16,6 @@
 
 **SuperMauricio** é uma aventura de plataforma com mundos, inimigos, segredos, conquistas, cofre secreto e um Mundo Invertido. Explore as fases, pise nos inimigos e recupere os remédios do Dr. Receitus.
 
-## Jogar
-
-- **[Abrir a versão publicada](<https://gabrielaraujo-eng.github.io/super-mauricio/>)**
-- **[Ver o código no GitHub](https://github.com/gabrielaraujo-eng/super-mauricio)**
-- **[Abrir o Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/)**
-
-A versão atual identificada neste repositório é **2.9** e permanece na raiz do projeto.
-
 ## O que foi melhorado nesta separação
 
 Esta versão foi organizada como um projeto independente a partir do jogo publicado, mantendo a versão atual na raiz e o histórico em pastas próprias. Além da documentação própria, foram ajustados:
@@ -49,7 +41,6 @@ Esta versão foi organizada como um projeto independente a partir do jogo public
 | Mundo Invertido | botão do menu após desbloquear | botão na interface |
 
 Pise nos inimigos, explore os tijolos que brilham e descubra os números da senha do botão secreto. O objetivo principal é derrotar o Dr. Receitus no Mundo 5.
-
 
 ## Stack
 
