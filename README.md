@@ -6,7 +6,6 @@
 ![Languages Count](https://img.shields.io/github/languages/count/gabrielaraujo-eng/super-mauricio)
 ![Code Size](https://img.shields.io/github/languages/code-size/gabrielaraujo-eng/super-mauricio)
 ![Repository Size](https://img.shields.io/github/repo-size/gabrielaraujo-eng/super-mauricio)
-![Link Checker](https://github.com/gabrielaraujo-eng/super-mauricio/actions/workflows/link-checker.yml/badge.svg)
 ![Deploy Status](https://github.com/gabrielaraujo-eng/super-mauricio/actions/workflows/pages.yml/badge.svg)
 
 <p align="center">
