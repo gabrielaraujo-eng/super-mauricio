@@ -1,6 +1,7 @@
 # SuperMauricio
 
 > aventura cômica de plataforma com mundos, segredos e pontuação, criada por [Gabriel Lúcio de Araújo](https://github.com/gabrielaraujo-eng).
+
 ![Top Language](https://img.shields.io/github/languages/top/gabrielaraujo-eng/super-mauricio)
 ![Languages Count](https://img.shields.io/github/languages/count/gabrielaraujo-eng/super-mauricio)
 ![Code Size](https://img.shields.io/github/languages/code-size/gabrielaraujo-eng/super-mauricio)
